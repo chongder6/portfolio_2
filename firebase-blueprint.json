@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "submission": {
+      "title": "Contact Submission",
+      "description": "Contact form submissions from visitors",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Sender full name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Sender email address"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Submission subject line"
+        },
+        "message": {
+          "type": "string",
+          "description": "Full message text"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when submission was created"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "subject",
+        "message",
+        "createdAt"
+      ]
+    },
+    "blog": {
+      "title": "Blog Post",
+      "description": "Articles managed by the portfolio owner",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Post title"
+        },
+        "slug": {
+          "type": "string",
+          "description": "URL-friendly post slug"
+        },
+        "content": {
+          "type": "string",
+          "description": "Full blog post content in markdown size"
+        },
+        "summary": {
+          "type": "string",
+          "description": "A brief overview snippet of the post"
+        },
+        "category": {
+          "type": "string",
+          "description": "Main category for the post"
+        },
+        "tags": {
+          "type": "array",
+          "description": "List of tags associated with this post"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the post is visible to visitors"
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of publication"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "UID of the post author"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the author"
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "content",
+        "summary",
+        "category",
+        "tags",
+        "published",
+        "publishedAt",
+        "authorId",
+        "authorName"
+      ]
+    }
+  },
+  "firestore": {
+    "/submissions/{submissionId}": {
+      "schema": "submission",
+      "description": "Collection of visitor contact form submissions"
+    },
+    "/blogs/{blogId}": {
+      "schema": "blog",
+      "description": "Collection of blog articles and thoughts"
+    }
+  }
+}

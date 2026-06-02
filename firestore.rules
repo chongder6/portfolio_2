@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net default denies everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Admin authorization checks email and verified status
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email == '21mcs007@lnmiit.ac.in' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Strict validation for forms to defend against size injection and state poisoning
+    function isValidSubmission(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'createdAt']) &&
+             data.keys().size() == 5 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 150 &&
+             data.email is string && data.email.size() > 0 && data.email.size() <= 200 &&
+             data.subject is string && data.subject.size() > 0 && data.subject.size() <= 200 &&
+             data.message is string && data.message.size() > 0 && data.message.size() <= 5000 &&
+             data.createdAt == request.time;
+    }
+
+    // Checks structure, fields, sizes, and integrity of author links
+    function isValidBlog(data) {
+      return data.keys().hasAll(['title', 'slug', 'content', 'summary', 'category', 'tags', 'published', 'publishedAt', 'authorId', 'authorName']) &&
+             data.keys().size() == 10 &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 150 &&
+             data.slug is string && data.slug.size() > 0 && data.slug.size() <= 150 &&
+             data.content is string && data.content.size() > 0 && data.content.size() <= 50000 &&
+             data.summary is string && data.summary.size() > 0 && data.summary.size() <= 1000 &&
+             data.category is string && data.category.size() > 0 && data.category.size() <= 100 &&
+             data.tags is list && data.tags.size() <= 15 &&
+             (data.published == true || data.published == false) &&
+             data.publishedAt == request.time &&
+             data.authorId == request.auth.uid &&
+             data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 100;
+    }
+
+    // Submissions Collection Rules
+    match /submissions/{submissionId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isValidId(submissionId) && isValidSubmission(incoming());
+      allow update: if false; // Once submitted, contact forms cannot be edited
+    }
+
+    // Blogs Collection Rules
+    match /blogs/{blogId} {
+      allow create: if isAdmin() && isValidId(blogId) && isValidBlog(incoming());
+      allow update: if isAdmin() && isValidId(blogId) && isValidBlog(incoming()) &&
+                       incoming().authorId == existing().authorId;
+      allow delete: if isAdmin();
+      // Readers can only query published articles, while admin can see all
+      allow get: if existing().published == true || isAdmin();
+      allow list: if resource.data.published == true || isAdmin();
+    }
+  }
+}

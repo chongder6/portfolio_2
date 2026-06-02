@@ -1,0 +1,8 @@
+{
+  "name": "Developer Portfolio and Blog",
+  "description": "A premium, dark-mode-enabled professional portfolio website featuring a project gallery, interactive blog, contact form, and secure data handling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
